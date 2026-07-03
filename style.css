@@ -206,7 +206,7 @@ body{
   line-height:1.45;
   font-weight:500;
 }
-.card-a .bio{ color:#7C7870; }
+.card-a .bio{ color:#3E3A33; } /* assombri pour matcher le fort contraste du texte sur l'original */
 
 /* Stats avec séparateurs verticaux */
 .stats-row{
@@ -246,7 +246,7 @@ body{
   color:#A6A29A;
   font-weight:500;
 }
-.card-a .stat .lbl{ color:#A6A29A; }
+.card-a .stat .lbl{ color:#757066; } /* #A6A29A était sous le seuil AA (≈2.8:1) sur fond blanc */
 
 .cta-row{
   margin-top:10px;
@@ -305,7 +305,8 @@ body{
 .card-b .scrim{
   position:absolute;
   inset:0;
-  background:linear-gradient(180deg, rgba(10,12,8,0) 38%, rgba(8,10,6,0.55) 62%, rgba(6,8,5,0.92) 100%);
+  /* Un peu moins sombre que la version précédente, tout en gardant un bon contraste */
+  background:linear-gradient(180deg, rgba(6,8,5,0) 30%, rgba(6,8,5,0.58) 55%, rgba(4,5,3,0.87) 82%, rgba(4,5,3,0.87) 100%);
 }
 .card-b .content{
   position:absolute;
@@ -316,12 +317,14 @@ body{
   gap:8px;
   color:#fff;
 }
-.card-b .name-row{ color:#fff; font-size:15.5px; }
-.card-b .bio{ color:rgba(255,255,255,0.82); font-size:12px; }
+/* Léger text-shadow en renfort du scrim : garantit le contraste même sur les
+   zones de photo les plus claires */
+.card-b .name-row{ color:#fff; font-size:15.5px; text-shadow:0 1px 4px rgba(0,0,0,0.45); }
+.card-b .bio{ color:rgba(255,255,255,0.92); font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,0.45); }
 
 .card-b .stats-row{ margin-top:2px; }
-.card-b .stat .val{ color:#fff; }
-.card-b .stat .lbl{ color:rgba(255,255,255,0.55); }
+.card-b .stat .val{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.4); }
+.card-b .stat .lbl{ color:rgba(255,255,255,0.65); }
 
 /* Bouton + bookmark : sortis de .photo-card, positionnés en absolu par
    rapport à .card-b. bottom:10px + hauteur ~42px du bouton fait déborder
@@ -429,6 +432,7 @@ body{
   align-items:center;
   justify-content:space-between;
 }
+
 .author{
   display:flex;
   align-items:center;
@@ -456,33 +460,43 @@ body{
   font-family:inherit;
   padding:4px 2px;
 }
-/* Carré : vide par défaut, se remplit en noir avec checkmark seulement au clic */
+/* Par défaut : juste le contour du bookmark, sans fond. Au clic, le
+   bookmark lui-même se remplit de noir (même forme, pas de carré/coins
+   arrondis) et une coche blanche apparaît à l'intérieur. */
 .save-later .check{
-  width:16px;
-  height:16px;
-  border-radius:4px;
-  border:1.5px solid rgba(28,27,24,0.32);
-  background:transparent;
+  position:relative;
+  width:18px;
+  height:18px;
   display:flex;
   align-items:center;
   justify-content:center;
   flex:0 0 auto;
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
 .save-later .check svg{
-  width:10px;
-  height:10px;
+  position:absolute;
+  transition: opacity 0.15s ease, transform 0.15s ease, fill 0.2s ease, stroke 0.2s ease;
+}
+.save-later .check .icon-bookmark{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:#1C1B18;
+}
+.save-later .check .icon-check{
+  width:12px;
+  height:12px;
+  top:41%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(0.6);
   opacity:0;
-  transform:scale(0.6);
-  transition: opacity 0.15s ease, transform 0.15s ease;
 }
-.save-later[aria-pressed="true"] .check{
-  background:var(--ink);
-  border-color:var(--ink);
+.save-later[aria-pressed="true"] .check .icon-bookmark{
+  fill:#1C1B18;
+  stroke:#1C1B18;
 }
-.save-later[aria-pressed="true"] .check svg{
+.save-later[aria-pressed="true"] .check .icon-check{
   opacity:1;
-  transform:scale(1);
+  transform:translate(-50%,-50%) scale(1);
 }
 .save-later[aria-pressed="true"]{ color:var(--ink); }
 
@@ -526,6 +540,72 @@ body{
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 36px;
+  }
+}
+
+/* ---------- Desktop : les deux cartes toujours visibles côte à côte ---------- */
+@media (min-width:860px){
+  .frame{
+    max-width:760px;
+    padding:48px 56px 56px;
+  }
+  .headline{ margin-bottom:56px; }
+
+  /* Les deux cartes étant visibles en même temps, le switch n'a plus de rôle
+     fonctionnel : on garde seulement les lettres A / B, repositionnées sous
+     chaque carte (au lieu du bouton centré + flèche), comme sur l'original. */
+  .stage{ gap:22px; }
+
+  .switcher{
+    width:616px; /* 280px (carte A) + 56px (écart) + 280px (carte B) */
+    margin:0 auto;
+    gap:0;
+  }
+  .switch-arrow{ display:none; }
+  .switch-btn{
+    cursor:default;
+  }
+  /* Centre le bouton A sous la carte A (280px de large) */
+  .switch-btn:first-child{ margin-left:114px; }
+  /* Centre le bouton B sous la carte B, symétriquement */
+  .switch-btn:last-child{ margin-left:auto; margin-right:114px; }
+  /* Les deux cartes étant toujours visibles, aucune des deux lettres n'est
+     "sélectionnée" visuellement : les deux restent neutres, comme sur l'original */
+  .switch-btn[aria-selected="true"]{
+    background:#fff;
+    color:var(--ink-soft);
+    border-color:rgba(28,27,24,0.14);
+    transform:none;
+    box-shadow:0 2px 6px rgba(20,18,14,0.06);
+  }
+
+  /* Le viewport n'est plus un cadre unique superposé (A par-dessus B) :
+     il devient une rangée flex qui contient les deux card-mask côte à côte. */
+  .card-viewport{
+    position:static;
+    width:auto;
+    height:452px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    gap:56px; /* écart "quelques cm" entre A et B, dans le même cadre */
+  }
+
+  /* Chaque card-mask reprend sa taille propre au lieu de se superposer en inset:0 */
+  .card-mask{
+    position:relative;
+    inset:auto;
+    width:280px;
+    height:452px;
+    flex:0 0 auto;
+  }
+
+  /* On désactive le flip 3D et l'opacité 0 : les deux cartes doivent être
+     pleinement visibles et statiques en permanence sur desktop */
+  .card-mask .card{
+    transform:none !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
   }
 }
 
