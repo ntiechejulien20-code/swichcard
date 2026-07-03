@@ -38,23 +38,17 @@ if (saveBtn) {
   });
 }
 
-/* - Bookmark (mettre en favori) : cliquable sur A et sur B, état synchronisé
-   puisque c'est le même profil affiché sous deux variantes. - */
+/* - Bookmark (mettre en favori) : cliquable sur A et sur B, chacun a son propre
+   état indépendant (ce sont deux boutons distincts, un clic sur l'un ne doit
+   pas affecter l'autre). - */
 const bookmarkButtons = document.querySelectorAll('.bookmark-btn, .card-b .icon-btn');
-let isFavorited = false;
-
-function applyFavoriteState() {
-  bookmarkButtons.forEach(btn => {
-    btn.classList.toggle('is-active', isFavorited);
-    btn.setAttribute('aria-pressed', String(isFavorited));
-  });
-}
 
 bookmarkButtons.forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    isFavorited = !isFavorited;
-    applyFavoriteState();
+    const isActive = !btn.classList.contains('is-active');
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
 });
 
@@ -75,9 +69,28 @@ function fitFrame() {
   frame.style.transform = `scale(${scale})`;
 }
 
-window.addEventListener('DOMContentLoaded', fitFrame);
-window.addEventListener('load', fitFrame);
-window.addEventListener('resize', fitFrame);
+/* - Sur desktop (>=860px), les deux cartes sont visibles simultanément en CSS :
+   on synchronise aria-hidden pour que ce soit vrai aussi pour les lecteurs d'écran. - */
+const cardA = document.querySelector('.card-a');
+const cardB = document.querySelector('.card-b');
+const DESKTOP_BREAKPOINT = 860;
+
+function syncCardVisibilityA11y() {
+  if (!cardA || !cardB) return;
+  const isDesktop = window.innerWidth >= DESKTOP_BREAKPOINT;
+  if (isDesktop) {
+    cardA.setAttribute('aria-hidden', 'false');
+    cardB.setAttribute('aria-hidden', 'false');
+  } else {
+    const active = stage.getAttribute('data-active');
+    cardA.setAttribute('aria-hidden', active === 'A' ? 'false' : 'true');
+    cardB.setAttribute('aria-hidden', active === 'B' ? 'false' : 'true');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => { fitFrame(); syncCardVisibilityA11y(); });
+window.addEventListener('load', () => { fitFrame(); syncCardVisibilityA11y(); });
+window.addEventListener('resize', () => { fitFrame(); syncCardVisibilityA11y(); });
 window.addEventListener('orientationchange', fitFrame);
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(fitFrame);
